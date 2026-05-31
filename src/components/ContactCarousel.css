@@ -1,0 +1,71 @@
+.contact-carousel-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 4px 8px;
+}
+
+.contact-carousel-track {
+  display: flex;
+  touch-action: pan-y;
+}
+
+.contact-carousel-item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  border-radius: 24px;
+  border: 1px solid rgba(2, 132, 199, 0.08);
+  overflow: hidden;
+  cursor: grab;
+  text-decoration: none;
+  box-shadow: 0 4px 20px -2px rgba(2, 132, 199, 0.04);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.contact-carousel-item:active {
+  cursor: grabbing;
+}
+
+.contact-carousel-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -4px rgba(2, 132, 199, 0.08);
+}
+
+.contact-indicators-container {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+}
+
+.contact-indicators {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  background-color: rgba(2, 132, 199, 0.05);
+  border: 1px solid rgba(2, 132, 199, 0.1);
+  padding: 6px 16px;
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.contact-indicator {
+  height: 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 155ms, width 200ms;
+}
+
+.contact-indicator.active {
+  background-color: #0284c7; /* Brand Sky color */
+}
+
+.contact-indicator.inactive {
+  background-color: rgba(2, 132, 199, 0.25);
+}

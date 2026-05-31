@@ -1,0 +1,6 @@
+{
+  "name": "Es Trus",
+  "description": "Crystal clear ice. Minimal. Premium. Pure. Pesan es kristal higienis untuk wilayah Purwokerto langsung dari produsen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
