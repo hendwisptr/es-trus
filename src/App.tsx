@@ -42,7 +42,7 @@ const getProductUnitPrice = (product: Product, quantity: number) => {
 const PRODUCTS: Product[] = [
   {
     id: "cube",
-    name: "Es kristal 5 kg",
+    name: "Es Kristal 5 Kg",
     packageInfo: "Order > 1 kantong @ Rp 6.000",
     price: 7000,
     image: "/krilstal5kg.png",
@@ -51,7 +51,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "crushed",
-    name: "Es kristal 10 kg",
+    name: "Es Kristal 10 Kg",
     packageInfo: "Order > 8 kantong @ Rp 10.000",
     price: 12000,
     image: "/kristal10kg.jpg",
@@ -60,7 +60,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: "sphere",
-    name: "Es serut 5 kg",
+    name: "Es Serut 5 Kg",
     packageInfo: "Kemasan Serut / 5 kg",
     price: 7000,
     image: "/esserut.png",
@@ -414,6 +414,32 @@ export default function App() {
   const [notes, setNotes] = useState("");
   const [showErrors, setShowErrors] = useState(false);
 
+  // Get current date in local YYYY-MM-DD format
+  const todayStr = React.useMemo(() => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }, []);
+
+  const [currentTimeStr, setCurrentTimeStr] = useState("");
+
+  React.useEffect(() => {
+    const updateCurrentTime = () => {
+      const today = new Date();
+      const hh = String(today.getHours()).padStart(2, '0');
+      const mm = String(today.getMinutes()).padStart(2, '0');
+      setCurrentTimeStr(`${hh}:${mm}`);
+    };
+    updateCurrentTime();
+    const interval = setInterval(updateCurrentTime, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const isDateInvalid = deliveryDate ? deliveryDate < todayStr : false;
+  const isTimeInvalid = deliveryDate === todayStr && deliveryTime ? deliveryTime < currentTimeStr : false;
+
   const updateQuantity = (id: string, delta: number) => {
     setQuantities((prev) => ({
       ...prev,
@@ -477,7 +503,7 @@ Mohon diproses untuk jadwal pengiriman terdekat. Terima kasih!`;
 
   const handleCheckout = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || !address.trim() || !deliveryDate || !deliveryTime) {
+    if (!customerName.trim() || !address.trim() || !deliveryDate || !deliveryTime || isDateInvalid || isTimeInvalid) {
       setShowErrors(true);
       return;
     }
@@ -765,20 +791,25 @@ Melalui standardisasi sanitasi dan pemeliharaan alat secara berkala, kami memast
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <label htmlFor="deliveryDateForm" className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Tanggal Pengiriman <span className="text-rose-500 font-black">*</span>
+                  </label>
+                  <label htmlFor="deliveryTimeForm" className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+                    Jam Pengiriman <span className="text-rose-500 font-black">*</span>
+                  </label>
+
                   <div>
-                    <label htmlFor="deliveryDateForm" className="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">
-                      Tanggal Pengiriman <span className="text-rose-500 font-black">*</span>
-                    </label>
                     <input
                       id="deliveryDateForm"
                       type="date"
                       value={deliveryDate}
+                      min={todayStr}
                       onChange={(e) => {
                         setDeliveryDate(e.target.value);
                         if (e.target.value) setShowErrors(false);
                       }}
-                      className={`w-full px-4 py-3 bg-sky-50/10 rounded-2xl border text-sm focus:outline-hidden shadow-xs text-slate-800 cursor-pointer transition-colors ${showErrors && !deliveryDate
+                      className={`w-full h-[46px] px-4 bg-sky-50/10 rounded-2xl border text-sm focus:outline-hidden shadow-xs text-slate-800 cursor-pointer transition-colors ${showErrors && (!deliveryDate || isDateInvalid)
                         ? "border-rose-450 focus:border-rose-500 bg-rose-50/5"
                         : "border-sky-100/80 focus:border-sky-400"
                         }`}
@@ -786,27 +817,31 @@ Melalui standardisasi sanitasi dan pemeliharaan alat secara berkala, kami memast
                     {showErrors && !deliveryDate && (
                       <span className="text-rose-550 text-xs font-bold mt-1 block">Tanggal wajib diisi</span>
                     )}
+                    {showErrors && deliveryDate && isDateInvalid && (
+                      <span className="text-rose-550 text-xs font-bold mt-1 block">Tanggal tidak boleh di masa lalu</span>
+                    )}
                   </div>
 
                   <div>
-                    <label htmlFor="deliveryTimeForm" className="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">
-                      Jam Pengiriman <span className="text-rose-500 font-black">*</span>
-                    </label>
                     <input
                       id="deliveryTimeForm"
                       type="time"
                       value={deliveryTime}
+                      min={deliveryDate === todayStr ? currentTimeStr : undefined}
                       onChange={(e) => {
                         setDeliveryTime(e.target.value);
                         if (e.target.value) setShowErrors(false);
                       }}
-                      className={`w-full px-4 py-3 bg-sky-50/10 rounded-2xl border text-sm focus:outline-hidden shadow-xs text-slate-800 cursor-pointer transition-colors ${showErrors && !deliveryTime
+                      className={`w-full h-[46px] px-4 bg-sky-50/10 rounded-2xl border text-sm focus:outline-hidden shadow-xs text-slate-800 cursor-pointer transition-colors ${showErrors && (!deliveryTime || isTimeInvalid)
                         ? "border-rose-450 focus:border-rose-500 bg-rose-50/5"
                         : "border-sky-100/80 focus:border-sky-400"
                         }`}
                     />
                     {showErrors && !deliveryTime && (
                       <span className="text-rose-550 text-xs font-bold mt-1 block">Jam wajib diisi</span>
+                    )}
+                    {showErrors && deliveryTime && isTimeInvalid && (
+                      <span className="text-rose-550 text-xs font-bold mt-1 block">Jam tidak boleh di masa lalu</span>
                     )}
                   </div>
                 </div>
